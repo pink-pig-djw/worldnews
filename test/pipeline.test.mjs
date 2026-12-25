@@ -7,7 +7,7 @@ import { assignEvents, buildEvents, hazardSeverity } from '../scripts/lib/events
 import { Geoparser } from '../scripts/lib/geo.mjs';
 import { NEWS_SOURCES, orgOf, regionOf } from '../scripts/lib/sources.mjs';
 import { normalizeEonet, normalizeGdacs, normalizeUsgs, parseTle } from '../scripts/lib/hazards.mjs';
-import { parseFeed } from '../scripts/lib/rss.mjs';
+import { newestDate, parseFeed } from '../scripts/lib/rss.mjs';
 import { cleanText, normalizeUrl, parseDate } from '../scripts/lib/util.mjs';
 import { createZh } from '../scripts/lib/zh.mjs';
 
@@ -70,6 +70,12 @@ test('RSS, Atom and GDACS parsing', () => {
   assert.equal(cleanText('<b>a</b>&nbsp; b'), 'a b');
   const gd = normalizeGdacs(readFileSync(new URL('./fixtures/gdacs.xml', import.meta.url), 'utf8'), Date.now() / 1000);
   assert.ok(gd.some((h) => h.type === 'storm' && h.alert === 'orange'));
+});
+
+test('newest item of a feed, for spotting feeds that stopped', () => {
+  assert.equal(newestDate([{ date: 100 }, { date: 300 }, { date: null }, { date: 900 }], 500), 300);
+  assert.equal(newestDate([{ date: null }], 500), null);
+  assert.equal(newestDate([], 500), null);
 });
 
 test('hazard normalisation', () => {

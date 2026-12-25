@@ -67,6 +67,13 @@ function pickGeo(item) {
   return null;
 }
 
+/** Time (seconds) of the newest dated item, ignoring dates in the future; null if there is none. */
+export function newestDate(items, now) {
+  let newest = null;
+  for (const { date } of items) if (date && date <= now && date > (newest ?? 0)) newest = date;
+  return newest;
+}
+
 /** Parse RSS 2.0, RSS 1.0 (RDF) or Atom into a flat list of items. */
 export function parseFeed(xml, { tz } = {}) {
   const doc = parser.parse(xml);

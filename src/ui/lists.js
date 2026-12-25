@@ -147,6 +147,16 @@ const rankAlert = (a) => ({ red: 3, orange: 2, green: 1 })[a] || 0;
 
 const LAYER_KEYS = ['markers', 'arcs', 'pillars', 'rings', 'quakes', 'hazards', 'sats', 'labels', 'borders', 'clouds', 'terminator', 'heat'];
 
+/** A source can answer yet have nothing recent (feed stopped or moved): show that apart from "ok". */
+export const sourceState = (src) => (!src.ok ? 'bad' : src.items ? 'ok' : 'idle');
+
+const sourceNote = (src) => {
+  const state = sourceState(src);
+  if (state === 'bad') return t().failed;
+  if (state === 'ok') return t().items(src.items);
+  return src.newest ? t().idleSince(timeAgo(src.newest)) : t().idle;
+};
+
 export function settingsTab(store, settings) {
   const s = t().settings;
   const sources = store.raw?.sources || [];
@@ -165,9 +175,9 @@ export function settingsTab(store, settings) {
     <div class="section-h">${esc(s.sources)}</div>
     <div class="set-group">${sources
       .map(
-        (src) => `<div class="src-row"><span class="${src.ok ? 'ok' : 'bad'}">${src.ok ? '●' : '○'}</span><span class="nm">${esc(getLang() === 'zh' ? src.zh || src.name : src.name)}</span>
+        (src) => `<div class="src-row"><span class="${sourceState(src)}">${sourceState(src) === 'ok' ? '●' : '○'}</span><span class="nm">${esc(getLang() === 'zh' ? src.zh || src.name : src.name)}</span>
         <span class="badge" style="--c:${src.kind === 'state' ? '#ffb02e' : src.kind === 'un' ? '#5cc8ff' : '#9aa5b1'}">${esc(t().kindsOfSource[src.kind] || src.kind)}</span>
-        <span class="count" style="font-size:11px">${src.ok ? esc(t().items(src.items)) : esc(t().failed)}</span></div>`,
+        <span class="count" style="font-size:11px">${esc(sourceNote(src))}</span></div>`,
       )
       .join('')}</div>
     <div class="section-h">${esc(s.about)}</div>

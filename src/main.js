@@ -10,7 +10,7 @@ import { normalizeUsgs } from '../scripts/lib/usgs.mjs';
 import { eventStory, eventTitle, quakePlace } from './data/localize.js';
 import { disableTranslation, enableTranslation, initTranslation, translateFirst, translateNow, translateStories } from './data/translate.js';
 import { icon } from './ui/icons.js';
-import { feedTab, hazardsTab, hotTab, settingsTab } from './ui/lists.js';
+import { feedTab, hazardsTab, hotTab, settingsTab, sourceState } from './ui/lists.js';
 import { archivedEventDetail, clockHtml, clusterDetail, countryDetail, eventDetail, hazardDetail, placeDetail, quakeDetail, satDetail, satKv, sinceDetail, timelineNodes } from './ui/panels.js';
 import { archivedSince, diffSince, hasNews, previousVisit, rememberVisit, touchVisit } from './data/visit.js';
 import { pickWorldNow, worldNowHtml, worldNowStrip } from './ui/worldnow.js';
@@ -1221,7 +1221,8 @@ $('#status-btn').addEventListener('click', () => {
   $('#legend').hidden = true;
   const raw = store.raw;
   if (!raw) return;
-  const ok = raw.sources.filter((s) => s.ok).length;
+  const ok = raw.sources.filter((s) => sourceState(s) === 'ok').length;
+  const color = { ok: 'var(--live)', idle: 'var(--warn)', bad: 'var(--danger)' };
   pop.innerHTML = `<h4>${esc(t().dataStatus)}</h4>
     <div class="lg-row">${icon('clock', 15)} ${esc(new Date(raw.generated).toLocaleString())}</div>
     <div class="lg-row">${icon('news', 15)} ${esc(t().events(store.events.length))} · ${esc(t().reports(raw.stories.length))} · ${esc(t().sources(ok))}/${raw.sources.length}</div>
@@ -1234,7 +1235,7 @@ $('#status-btn').addEventListener('click', () => {
       <div class="lg-row">${icon('satellite', 14)}<span>${esc(t().liveSky)}</span></div>
     </div>
     <div class="lg-note">${raw.sources
-      .map((s) => `<span style="color:${s.ok ? 'var(--live)' : 'var(--danger)'}">${s.ok ? '●' : '○'}</span> ${esc(getLang() === 'zh' ? s.zh || s.name : s.name)}`)
+      .map((s) => `<span style="color:${color[sourceState(s)]}">${sourceState(s) === 'ok' ? '●' : '○'}</span> ${esc(getLang() === 'zh' ? s.zh || s.name : s.name)}`)
       .join('<br>')}</div>`;
   pop.hidden = false;
 });

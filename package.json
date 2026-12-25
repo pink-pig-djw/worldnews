@@ -16,7 +16,7 @@
     "node": ">=20"
   },
   "dependencies": {
-    "fast-xml-parser": "5.11.2"
+    "fast-xml-parser": "5.12.2"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

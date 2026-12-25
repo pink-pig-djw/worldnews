@@ -64,7 +64,7 @@ export const NEWS_SOURCES = [
   { id: 'un-zh', name: '联合国新闻', zh: '联合国新闻', lang: 'zh', kind: 'un', country: 'XO', org: 'un', url: 'https://news.un.org/feed/subscribe/zh/news/all/rss.xml' },
   { id: 'chinanews', name: '中国新闻网', zh: '中国新闻网', lang: 'zh', kind: 'state', country: 'CN', org: 'cn-state', url: 'https://www.chinanews.com.cn/rss/world.xml', tz: '+08:00', ...CN_STATE },
   { id: 'nyt-zh', name: '纽约时报中文网', zh: '纽约时报中文网', lang: 'zh', kind: 'newspaper', country: 'US', org: 'nyt', url: 'https://cn.nytimes.com/rss/', limit: 20 },
-  { id: 'ft-zh', name: 'FT中文网', zh: 'FT中文网', lang: 'zh', kind: 'newspaper', country: 'GB', url: 'https://www.ftchinese.com/rss/news', limit: 20 },
+  { id: 'ft-zh', name: 'FT中文网', zh: 'FT中文网', lang: 'zh', kind: 'newspaper', country: 'GB', url: 'https://www.ftchinese.com/rss/feed', limit: 20 },
 
   // ---- Local media, by region (feeds checked from GitHub's runners) ----
   // East Asia

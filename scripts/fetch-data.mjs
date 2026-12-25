@@ -13,7 +13,7 @@ import { Geoparser } from './lib/geo.mjs';
 import { createZh } from './lib/zh.mjs';
 import { mergeHazards, normalizeEonet, normalizeGdacs, normalizeUsgs, parseTle } from './lib/hazards.mjs';
 import { fetchJson, fetchText } from './lib/http.mjs';
-import { parseFeed } from './lib/rss.mjs';
+import { newestDate, parseFeed } from './lib/rss.mjs';
 import { DEFAULT_KEEP, HAZARD_SOURCES, NEWS_SOURCES, orgOf, regionOf, SATELLITES, STATE_PER_COUNTRY } from './lib/sources.mjs';
 import { hashId, HOUR, mapLimit, normalizeUrl, truncate } from './lib/util.mjs';
 
@@ -138,6 +138,9 @@ async function fetchNews() {
       }
       h.ok = true;
       h.items = fresh.length;
+      // when the feed last had something new, so a feed that stopped updating is visible
+      const newest = newestDate(items, now);
+      if (newest) h.newest = newest;
     } catch (err) {
       h.error = String(err.message || err).slice(0, 120);
     }
@@ -381,7 +384,7 @@ async function main() {
   console.log(`\n== World Pulse data ${data.generated} (${((Date.now() - t0) / 1000).toFixed(1)}s) ==`);
   console.log(`news sources ok: ${okSources}/${health.length}; stories: ${stories.length} (fresh ${fresh.length}), located ${data.stats.located}`);
   console.log(`events: ${ev.events.length} (${data.stats.multiSource} with 2+ independent sources), archive ${ev.archive.length}, aliases ${Object.keys(ev.aliases).length}, previous state ${prevState ? 'loaded' : 'missing'}`);
-  for (const h of health) console.log(`  ${h.ok ? '✓' : '✗'} ${h.id.padEnd(11)} ${String(h.items).padStart(3)} items ${String(h.ms).padStart(5)}ms ${h.error ? '— ' + h.error : ''}`);
+  for (const h of health) console.log(`  ${h.ok ? (h.items ? '✓' : '!') : '✗'} ${h.id.padEnd(11)} ${String(h.items).padStart(3)} items ${String(h.ms).padStart(5)}ms ${h.error ? '— ' + h.error : !h.items ? `— nothing in the last ${opts.windowHours} h; newest: ${h.newest ? new Date(h.newest * 1000).toISOString() : 'none'}` : ''}`);
   for (const h of hz.health) console.log(`  ${h.ok ? '✓' : '✗'} ${h.id.padEnd(11)} ${String(h.items ?? 0).padStart(3)} items ${h.error ? '— ' + h.error : ''}`);
   console.log(`satellites: ${satellites.map((s) => s.id).join(', ') || 'none'}`);
   console.log('categories:', JSON.stringify(data.stats.byCat));

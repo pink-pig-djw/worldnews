@@ -22,9 +22,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -35,7 +35,7 @@ jobs:
         run: npm test
 
       - name: Restore previous run (48-hour window + 15-day event memory)
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: .cache/state
           key: wp-state-${{ github.ref_name }}-${{ github.run_id }}
@@ -55,14 +55,15 @@ jobs:
       - name: Keep this run's data and event memory for the next run
         run: mkdir -p .cache/state && cp dist/data/latest.json dist/data/state.json .cache/state/
 
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v6
         with:
           path: .cache/state
           key: wp-state-${{ github.ref_name }}-${{ github.run_id }}
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+          include-hidden-files: true # .nojekyll
 
   deploy:
     # Only the default branch publishes (scheduled runs always use it); other branches just build and test.
@@ -94,7 +95,7 @@ jobs:
 
       - id: deployment
         if: steps.pages.outputs.enabled == 'true'
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
   keepalive:
     if: github.event.schedule == '17 3 * * *'

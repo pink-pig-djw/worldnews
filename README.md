@@ -79,7 +79,7 @@ npm test             # 定位 / 分类 / 解析 / 事件合并与评分 / 回访
 | 底图与边界 | NASA Blue Marble / Black Marble（经 three-globe 示例）、Natural Earth |
 | 时区 | IANA 时区数据库（tz database，公有领域） |
 
-新闻源在 `scripts/lib/sources.mjs` 中增删即可；某个源抓取失败不会影响其他源，失败情况会显示在网站“设置 → 新闻来源”和 Actions 日志里。
+新闻源在 `scripts/lib/sources.mjs` 中增删即可；某个源抓取失败不会影响其他源，失败（红）或近 48 小时没有新内容（黄，可能是 RSS 已停更或换了地址）会显示在网站“设置 → 新闻来源”和 Actions 日志里。
 
 ## 已知局限
 
